@@ -31,7 +31,8 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - Custom SMTP (Brevo) sudah dikonfigurasi di Supabase Dashboard (memakai sender Gmail, sehingga pengguna diingatkan untuk mengecek folder Spam/Junk).
 - Proteksi rute admin (`src/app/admin/layout.tsx` & `src/app/admin/page.tsx`).
 - Migrasi database (`0001_schema.sql`, `0002_rls_policies.sql`, dan `0003_grants.sql`) **sudah ter-push** ke project produksi `toksefacbcepsgzxejgw`.
-- Konfigurasi Auth di `supabase/config.jsonc` (`enable_signup: false` dan tambahan `http://localhost:3000/auth/confirm` pada `additional_redirect_urls` tanpa menimpa URL Vercel) **sudah ter-push** ke produksi.
+- Konfigurasi Auth di `supabase/config.jsonc` (`enable_signup: false`, `site_url` ke domain Vercel, `additional_redirect_urls` mencakup `/auth/confirm` produksi & `localhost:3000`, serta template email `supabase/templates/recovery.html`) **sudah ter-push** ke produksi tanpa menimpa konfigurasi SMTP Brevo di Dashboard.
+- Sinkronisasi Git & GitHub: perubahan sudah di-commit dan di-push ke `origin/main` (`https://github.com/qwertyuiopyy7/hmi-komisariat-unbaja`).
 - Akun `super_admin` pertama (`raihankikkii@gmail.com` / `Hakikii`) **sudah dibuat** dan aktif di `public.profiles`.
 - Verifikasi & uji otomatis lulus:
   - Login `super_admin` (`signInWithPassword`) dan cek `profiles` (`peran = 'super_admin'`, `status_aktif = true`).
@@ -69,7 +70,8 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - `src/app/reset-password/page.tsx` & `src/app/reset-password/reset-password-form.tsx` — Halaman atur ulang kata sandi baru (minimal 8 karakter).
 - `src/app/admin/layout.tsx` — Layout Server Component yang memvalidasi status aktif & peran di `public.profiles`.
 - `src/app/admin/page.tsx` — Placeholder dasbor admin (sapaan nama, peran, dan tombol keluar).
-- `supabase/config.jsonc` — Konfigurasi project Supabase (`enable_signup: false` dan `additional_redirect_urls` disinkronkan dengan produksi).
+- `supabase/config.jsonc` — Konfigurasi project Supabase (`enable_signup: false`, `site_url`, `additional_redirect_urls`, dan referensi template recovery).
+- `supabase/templates/recovery.html` — Template email atur ulang kata sandi Bahasa Indonesia dengan tautan `token_hash` ke `/auth/confirm`.
 - `supabase/migrations/0001_schema.sql` — Skema tabel seluruh entitas `PRD.md`, trigger keamanan peran, dan bucket Storage (sudah ter-push).
 - `supabase/migrations/0002_rls_policies.sql` — Aktivasi RLS dan kebijakan akses 4 peran (sudah ter-push).
 - `supabase/migrations/0003_grants.sql` — Hak akses `GRANT` Postgres untuk role `anon`, `authenticated`, dan `service_role` pada schema `public` (sudah ter-push).
