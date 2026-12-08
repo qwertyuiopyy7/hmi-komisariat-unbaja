@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
+import { notFound } from 'next/navigation'
 import { PublicHeader } from '@/components/public-header'
 import { PublicFooter } from '@/components/public-footer'
 import { createClient } from '@/utils/supabase/server'
@@ -43,16 +45,21 @@ export default async function StrukturPage({
     .order('is_aktif', { ascending: false })
     .order('tahun_periode', { ascending: false })
 
-  const activePeriode =
-    periodeList?.find((p) => p.id === params.periode) ??
-    periodeList?.find((p) => p.is_aktif) ??
-    periodeList?.[0] ??
-    null
+  let activePeriode = null
+  if (params.periode) {
+    activePeriode = periodeList?.find((p) => p.id === params.periode) ?? null
+    if (!activePeriode) {
+      notFound()
+    }
+  } else {
+    activePeriode =
+      periodeList?.find((p) => p.is_aktif) ?? periodeList?.[0] ?? null
+  }
 
   let jabatanList: JabatanRow[] = []
   if (activePeriode) {
     const { data } = await supabase
-      .from('jabatan')
+      .from('struktur_publik')
       .select('id, bidang, jabatan, nama_pengurus, foto_url, urutan')
       .eq('periode_id', activePeriode.id)
       .order('urutan', { ascending: true })
@@ -133,11 +140,15 @@ export default async function StrukturPage({
                             className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
                           >
                             {person.foto_url ? (
-                              <img
-                                src={person.foto_url}
-                                alt={person.nama_pengurus}
-                                className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-emerald-100"
-                              />
+                              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-emerald-100">
+                                <Image
+                                  src={person.foto_url}
+                                  alt={person.nama_pengurus}
+                                  fill
+                                  sizes="56px"
+                                  className="object-cover"
+                                />
+                              </div>
                             ) : (
                               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800">
                                 {getInitials(person.nama_pengurus) || 'HMI'}
@@ -160,7 +171,8 @@ export default async function StrukturPage({
               ) : (
                 <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
                   <p className="text-sm font-medium text-gray-700">
-                    Data jabatan untuk periode {activePeriode.tahun_periode} belum ditambahkan.
+                    Data pengurus publik untuk periode {activePeriode.tahun_periode} belum
+                    tersedia.
                   </p>
                 </div>
               )}

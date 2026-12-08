@@ -26,6 +26,29 @@ export async function requireAdminKonten() {
   return { supabase, user, profile }
 }
 
+export async function requireSuperAdmin() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id, peran, status_aktif')
+    .eq('id', user.id)
+    .single()
+
+  if (!profile || profile.status_aktif !== true || profile.peran !== 'super_admin') {
+    redirect('/admin')
+  }
+
+  return { supabase, user, profile }
+}
+
 export function slugifyText(input: string, fallbackPrefix: string): string {
   const base = input
     .toLowerCase()

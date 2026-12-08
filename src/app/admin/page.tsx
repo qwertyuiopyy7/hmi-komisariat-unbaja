@@ -91,7 +91,27 @@ export default async function AdminDashboardPage() {
                 Unggah dokumen PDF/DOCX/XLSX untuk arsip publik maupun internal.
               </p>
             </Link>
+            <Link
+              href="/admin/struktur"
+              className="rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+            >
+              <p className="text-sm font-bold text-gray-900">Kelola Struktur &amp; Periode</p>
+              <p className="mt-1 text-xs text-gray-600">
+                Tambah periode baru, tandai periode aktif, dan atur pengurus per bidang.
+              </p>
+            </Link>
           </>
+        )}
+        {profile?.peran === 'super_admin' && (
+          <Link
+            href="/admin/anggota"
+            className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 transition hover:border-emerald-400"
+          >
+            <p className="text-sm font-bold text-emerald-950">Database Kader &amp; Alumni</p>
+            <p className="mt-1 text-xs text-emerald-800">
+              Akses khusus Super Admin: kelola anggota, ekspor &amp; impor CSV, dan log audit.
+            </p>
+          </Link>
         )}
       </div>
 

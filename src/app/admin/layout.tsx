@@ -55,7 +55,15 @@ export default async function AdminLayout({
                   <Link href="/admin/unduhan" className="text-gray-600 hover:text-emerald-800">
                     Unduhan
                   </Link>
+                  <Link href="/admin/struktur" className="text-gray-600 hover:text-emerald-800">
+                    Struktur
+                  </Link>
                 </>
+              )}
+              {profile.peran === 'super_admin' && (
+                <Link href="/admin/anggota" className="font-semibold text-emerald-800 hover:underline">
+                  Anggota
+                </Link>
               )}
             </nav>
             <span className="hidden rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 md:inline-block">
