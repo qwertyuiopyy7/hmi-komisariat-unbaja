@@ -48,10 +48,17 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - Tahap 2 `PRD.md` (Berita & Artikel):
   - Halaman publik daftar berita/artikel (`src/app/berita/page.tsx`) dengan filter kategori & pencarian serta halaman detail (`src/app/berita/[slug]/page.tsx`).
   - Manajemen artikel di dasbor admin (`src/app/admin/artikel/page.tsx`, `baru/page.tsx`, `[id]/edit/page.tsx`, `artikel-form.tsx`, `actions.ts`) dengan pembatasan peran (`penulis` hanya kelola draf miliknya sendiri; `admin_konten` & `super_admin` dapat menerbitkan dan mengelola semua artikel).
+- Tahap 3 `PRD.md` (Agenda, Galeri, Unduhan):
+  - Migrasi `supabase/migrations/0004_tahap3_agenda_galeri_unduhan.sql` (kolom `slug`, `status`, `poster_url`, `sampul_url`, `deskripsi`, `tipe_file`, `ukuran_file`, bucket `agenda-poster`, batas ukuran & tipe MIME Storage, serta pengetatan RLS `status = 'terbit'` untuk publik) **sudah ter-push** ke produksi (`migration list --remote` Local = Remote).
+  - Halaman publik `/agenda`, `/agenda/[slug]`, `/galeri`, `/galeri/[slug]` (dengan lightbox ringan, `next/image`, `loading="lazy"`), `/unduhan`, `loading.tsx`, `error.tsx`, dan `sitemap.ts`.
+  - CRUD admin `/admin/agenda`, `/admin/galeri` (multi-upload foto, urutan, sampul), `/admin/unduhan` (upload PDF/DOCX/XLSX ke `dokumen-publik`/`dokumen-internal`, hapus berkas lama otomatis) dengan validasi & cek peran server (`admin_konten`/`super_admin`).
+  - Uji RLS Tahap 3 (DB + Storage) lulus: `anon` hanya melihat item `terbit` & dokumen `publik` (diblokir dari `dokumen-internal`), `penulis` & user nonaktif diblokir menulis agenda/galeri/dokumen, seluruh user/data/file uji terhapus bersih.
+  - Uji `npm run dev` + `curl`: `/agenda`, `/galeri`, `/unduhan` (`200`), slug tak ada (`404`), `/admin/*` tanpa login (`307` ke `/login`).
+  - `npx tsc --noEmit` dan `npx next build --webpack` lulus tanpa error.
 
 ## Yang Sedang Dikerjakan
 
-- Siap melanjutkan ke Tahap 3 `PRD.md`: halaman publik dan admin untuk Agenda, Galeri (Album & Foto), dan Unduhan (Dokumen publik & internal).
+- Siap melanjutkan ke Tahap 4 `PRD.md`: manajemen Struktur/Periode dan database kader & alumni (`anggota`) khusus `super_admin` (termasuk ekspor/impor CSV), serta kelengkapan konten statis komisariat.
 
 ## File Penting dan Fungsinya
 
@@ -69,6 +76,9 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - `src/app/struktur/page.tsx` — Halaman Struktur Pengurus per periode (`periode` & `jabatan`).
 - `src/app/berita/page.tsx` & `src/app/berita/[slug]/page.tsx` — Halaman daftar (filter kategori & pencarian) serta detail berita/artikel terbit.
 - `src/app/admin/artikel/*` — CRUD artikel di dasbor admin sesuai peran (`penulis` hanya draf sendiri; `admin_konten` & `super_admin` dapat menerbitkan).
+- `src/app/agenda/*`, `src/app/galeri/*`, `src/app/unduhan/page.tsx`, `src/components/gallery-lightbox.tsx`, `src/app/sitemap.ts`, `src/app/loading.tsx`, `src/app/error.tsx` — Halaman publik Agenda, Galeri, Unduhan, SEO sitemap, serta boundary loading/error.
+- `src/app/admin/agenda/*`, `src/app/admin/galeri/*`, `src/app/admin/unduhan/*`, `src/utils/admin/*`, `src/components/delete-confirm-button.tsx` — CRUD admin Agenda, Galeri (multi-upload), dan Unduhan dengan upload Storage tervalidasi.
+- `supabase/migrations/0004_tahap3_agenda_galeri_unduhan.sql` — Migrasi skema, batas bucket Storage, dan pengetatan RLS Tahap 3 (sudah ter-push).
 - `src/app/globals.css` — Entry point stylesheet Tailwind CSS (`@import "tailwindcss";`).
 - `src/utils/supabase/client.ts` — Helper `createBrowserClient` untuk Client Components.
 - `src/utils/supabase/server.ts` — Helper `createServerClient` untuk Server Components, Server Actions, dan Route Handlers.
@@ -92,11 +102,11 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 
 ## Error atau Masalah yang Belum Beres
 
-1. **Pengembangan fitur Tahap 3–4 `PRD.md` belum dibuat**: Halaman publik & CRUD admin untuk Agenda, Galeri, Unduhan (Tahap 3), manajemen Struktur/Periode, serta database `anggota` khusus `super_admin` (Tahap 4) belum dibuat.
+1. **Pengembangan fitur Tahap 4 `PRD.md` belum dibuat**: Manajemen Struktur/Periode di dasbor admin dan database kader & alumni (`anggota`) khusus `super_admin` (tambah, edit, cari, filter angkatan, impor/ekspor CSV) belum dibuat.
 2. **Konten statis komisariat perlu dilengkapi**: Sejarah khusus Komisariat Unbaja, kontak resmi/media sosial, dan data awal periode/pengurus (Bagian 13 `PRD.md`).
 3. **Turbopack build di lingkungan sandbox/Windows**: `npm run build` (Turbopack default) gagal dengan `connect EACCES 127.0.0.1` saat koneksi loopback antar-proses diblokir; gunakan `npx next build --webpack` untuk build lokal di lingkungan ini.
 
 ## Langkah Berikutnya
 
-1. Lanjutkan Tahap 3 `PRD.md`: halaman publik dan CRUD admin untuk Agenda, Galeri, dan Unduhan (serta unggah berkas ke Supabase Storage).
+1. Lanjutkan Tahap 4 `PRD.md`: manajemen Struktur/Periode dan database kader & alumni (`anggota`) khusus `super_admin` (F3 & F7).
 2. Lengkapi materi konten profil komisariat (sejarah khusus, kontak, media sosial) dan data struktur pengurus periode aktif.

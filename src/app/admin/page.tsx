@@ -25,6 +25,9 @@ export default async function AdminDashboardPage() {
   const displayName = profile?.nama?.trim() || profile?.email || user?.email || 'Pengurus'
   const roleLabel = ROLE_LABELS[profile?.peran ?? ''] ?? profile?.peran ?? '-'
 
+  const canManageKonten =
+    profile?.peran === 'admin_konten' || profile?.peran === 'super_admin'
+
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
       <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
@@ -59,6 +62,37 @@ export default async function AdminDashboardPage() {
             Mulai menulis berita, opini, kajian, atau rilis komisariat.
           </p>
         </Link>
+        {canManageKonten && (
+          <>
+            <Link
+              href="/admin/agenda"
+              className="rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+            >
+              <p className="text-sm font-bold text-gray-900">Kelola Agenda Kegiatan</p>
+              <p className="mt-1 text-xs text-gray-600">
+                Tambah jadwal kegiatan mendatang, poster, dan arsip agenda.
+              </p>
+            </Link>
+            <Link
+              href="/admin/galeri"
+              className="rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+            >
+              <p className="text-sm font-bold text-gray-900">Kelola Galeri Foto</p>
+              <p className="mt-1 text-xs text-gray-600">
+                Buat album kegiatan, unggah banyak foto, dan atur foto sampul.
+              </p>
+            </Link>
+            <Link
+              href="/admin/unduhan"
+              className="rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+            >
+              <p className="text-sm font-bold text-gray-900">Kelola Dokumen Unduhan</p>
+              <p className="mt-1 text-xs text-gray-600">
+                Unggah dokumen PDF/DOCX/XLSX untuk arsip publik maupun internal.
+              </p>
+            </Link>
+          </>
+        )}
       </div>
 
       <div className="mt-6 border-t border-gray-100 pt-6">
