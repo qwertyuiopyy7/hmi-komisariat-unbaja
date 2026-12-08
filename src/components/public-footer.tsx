@@ -36,6 +36,21 @@ export function PublicFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/agenda" className="hover:text-white">
+                Agenda Kegiatan
+              </Link>
+            </li>
+            <li>
+              <Link href="/galeri" className="hover:text-white">
+                Galeri Foto
+              </Link>
+            </li>
+            <li>
+              <Link href="/unduhan" className="hover:text-white">
+                Unduhan Dokumen
+              </Link>
+            </li>
+            <li>
               <Link href="/login" className="hover:text-white">
                 Masuk Pengurus
               </Link>

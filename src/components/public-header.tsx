@@ -9,6 +9,9 @@ const NAV_ITEMS = [
   { href: '/profil', label: 'Profil' },
   { href: '/struktur', label: 'Struktur' },
   { href: '/berita', label: 'Berita' },
+  { href: '/agenda', label: 'Agenda' },
+  { href: '/galeri', label: 'Galeri' },
+  { href: '/unduhan', label: 'Unduhan' },
 ]
 
 export function PublicHeader() {

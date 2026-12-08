@@ -38,7 +38,8 @@ export default async function HomePage() {
       .limit(3),
     supabase
       .from('agenda')
-      .select('id, judul, waktu, tempat, deskripsi')
+      .select('id, slug, judul, waktu, tempat, deskripsi')
+      .eq('status', 'terbit')
       .gte('waktu', nowIso)
       .order('waktu', { ascending: true })
       .limit(3),
@@ -138,19 +139,28 @@ export default async function HomePage() {
         {/* Agenda Terdekat */}
         <section className="border-y border-gray-200 bg-gray-50">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                Jadwal Kegiatan
-              </p>
-              <h2 className="mt-1 text-2xl font-bold text-gray-900">Agenda Terdekat</h2>
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                  Jadwal Kegiatan
+                </p>
+                <h2 className="mt-1 text-2xl font-bold text-gray-900">Agenda Terdekat</h2>
+              </div>
+              <Link
+                href="/agenda"
+                className="text-sm font-semibold text-emerald-700 hover:underline"
+              >
+                Lihat semua &rarr;
+              </Link>
             </div>
 
             {agendaList && agendaList.length > 0 ? (
               <div className="mt-6 grid gap-4 md:grid-cols-3">
                 {agendaList.map((agenda) => (
-                  <div
+                  <Link
                     key={agenda.id}
-                    className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
+                    href={`/agenda/${agenda.slug}`}
+                    className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-emerald-200 hover:shadow-md"
                   >
                     <p className="text-xs font-semibold text-emerald-700">
                       {formatWaktuAgenda(agenda.waktu)}
@@ -162,7 +172,7 @@ export default async function HomePage() {
                     {agenda.deskripsi && (
                       <p className="mt-2 text-sm text-gray-600 line-clamp-3">{agenda.deskripsi}</p>
                     )}
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (
