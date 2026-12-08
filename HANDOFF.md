@@ -39,11 +39,16 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
   - Uji RLS: blokir eskalasi peran/status `penulis`, blokir tulis konten untuk user `status_aktif = false`, akses `anon` hanya artikel `terbit`, tabel `anggota` hanya bisa dibaca `super_admin`, serta pembersihan seluruh user & data uji.
   - Uji `npm run dev` + `curl`: `/admin` tanpa login redirect `307` ke `/login?next=%2Fadmin`; `/login` mengembalikan `200`.
   - `npx tsc --noEmit` dan `npx next build --webpack` lulus tanpa error.
-- Seluruh skrip sementara di `scripts/` sudah dihapus dan `git status` diverifikasi bebas secret.
+- Alur lupa kata sandi via email (`/lupa-password` → email Brevo SMTP → `/auth/confirm` → `/reset-password`) sudah diuji dan berjalan lancar.
+- Tahap 1 `PRD.md` (desain UI & halaman publik):
+  - Komponen navigasi publik (`src/components/public-header.tsx`, `src/components/public-footer.tsx`).
+  - Beranda (`src/app/page.tsx`): sambutan, berita & artikel terbit terbaru, agenda terdekat, dan pilar komisariat.
+  - Profil (`src/app/profil/page.tsx`): sejarah, visi, misi, tujuan HMI, dan kontak resmi.
+  - Struktur Pengurus (`src/app/struktur/page.tsx`): susunan pengurus & bidang per periode langsung dari `public.periode` dan `public.jabatan` (tanpa mengakses `anggota`).
 
 ## Yang Sedang Dikerjakan
 
-- Siap melanjutkan ke uji manual alur lupa kata sandi via email dan pengembangan Tahap 1 PRD (halaman publik).
+- Siap melanjutkan ke Tahap 2 `PRD.md`: halaman publik Berita/Artikel (daftar, kategori, pencarian, detail) serta fitur admin konten untuk artikel dan peran.
 
 ## File Penting dan Fungsinya
 
@@ -55,7 +60,10 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - `postcss.config.mjs` — Konfigurasi PostCSS untuk Tailwind CSS v4.
 - `.gitignore` — Aturan pengecualian Git (`node_modules`, `.next`, `.env*`, `/scripts/`, dll.).
 - `src/app/layout.tsx` — Root layout aplikasi Next.js (`lang="id"`).
-- `src/app/page.tsx` — Halaman beranda awal.
+- `src/components/public-header.tsx` & `src/components/public-footer.tsx` — Header (responsif mobile) dan footer halaman publik.
+- `src/app/page.tsx` — Halaman Beranda (sambutan, artikel terbit terbaru, agenda terdekat).
+- `src/app/profil/page.tsx` — Halaman Profil organisasi (sejarah, visi, misi, tujuan, kontak).
+- `src/app/struktur/page.tsx` — Halaman Struktur Pengurus per periode (`periode` & `jabatan`).
 - `src/app/globals.css` — Entry point stylesheet Tailwind CSS (`@import "tailwindcss";`).
 - `src/utils/supabase/client.ts` — Helper `createBrowserClient` untuk Client Components.
 - `src/utils/supabase/server.ts` — Helper `createServerClient` untuk Server Components, Server Actions, dan Route Handlers.
@@ -79,12 +87,11 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 
 ## Error atau Masalah yang Belum Beres
 
-1. **Uji manual alur lupa kata sandi via email belum dilakukan**: Perlu diuji langsung di browser dengan email nyata (`/lupa-password` → klik tautan di email → `/auth/confirm` → `/reset-password`).
-2. **Pengembangan halaman publik & fitur CRUD (Tahap 1–4 `PRD.md`)**: Beranda lengkap, Profil, Struktur pengurus, Berita/Artikel, Agenda, Galeri, Unduhan, dan pengelolaan admin belum dibuat.
+1. **Pengembangan fitur Tahap 2–4 `PRD.md` belum dibuat**: Halaman publik Berita/Artikel (daftar, kategori, pencarian, detail), Agenda, Galeri, Unduhan, serta CRUD admin konten dan database `anggota` (`super_admin`) belum dibuat.
+2. **Konten statis komisariat perlu dilengkapi**: Sejarah khusus Komisariat Unbaja, kontak resmi/media sosial, dan data awal periode/pengurus (Bagian 13 `PRD.md`).
 3. **Turbopack build di lingkungan sandbox/Windows**: `npm run build` (Turbopack default) gagal dengan `connect EACCES 127.0.0.1` saat koneksi loopback antar-proses diblokir; gunakan `npx next build --webpack` untuk build lokal di lingkungan ini.
 
 ## Langkah Berikutnya
 
-1. Login ke `/login` menggunakan akun `super_admin` (`raihankikkii@gmail.com`) dan segera ganti/rotasi password sementara.
-2. Lakukan uji manual alur lupa kata sandi via email (`/lupa-password` → `/auth/confirm` → `/reset-password`).
-3. Mulai Tahap 1 `PRD.md`: desain UI serta halaman publik (Beranda, Profil, dan Struktur pengurus).
+1. Lanjutkan Tahap 2 `PRD.md`: halaman publik Berita/Artikel (daftar, kategori, pencarian, detail) dan dasbor CRUD artikel untuk `penulis` & `admin_konten`.
+2. Lengkapi materi konten profil komisariat (sejarah khusus, kontak, media sosial) dan data struktur pengurus periode aktif.
