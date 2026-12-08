@@ -55,10 +55,18 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
   - Uji RLS Tahap 3 (DB + Storage) lulus: `anon` hanya melihat item `terbit` & dokumen `publik` (diblokir dari `dokumen-internal`), `penulis` & user nonaktif diblokir menulis agenda/galeri/dokumen, seluruh user/data/file uji terhapus bersih.
   - Uji `npm run dev` + `curl`: `/agenda`, `/galeri`, `/unduhan` (`200`), slug tak ada (`404`), `/admin/*` tanpa login (`307` ke `/login`).
   - `npx tsc --noEmit` dan `npx next build --webpack` lulus tanpa error.
+- Tahap 4 `PRD.md` (Struktur/Periode & Database Kader/Alumni):
+  - Migrasi `supabase/migrations/0005_tahap4_struktur_anggota.sql` (constraint rentang tahun `anggota`, indeks pencarian & pencegahan duplikat, `persetujuan_struktur`, relasi `jabatan.anggota_id` `ON DELETE SET NULL`, `ON DELETE RESTRICT` pada `jabatan.periode_id`, view publik `struktur_publik`, dan tabel audit `log_akses_anggota`) **sudah ter-push** ke produksi (`migration list --remote` Local = Remote `0001`–`0005`).
+  - Halaman publik `/struktur` menggunakan view `struktur_publik` (hanya `tampil_publik = true`, tanpa kontak pribadi) dan `404` untuk periode yang tidak ada.
+  - Manajemen Struktur/Periode (`/admin/struktur`): tambah periode baru tanpa menghapus arsip lama, tandai 1 periode aktif, kelola bidang/jabatan, pilih anggota dari database kader (khusus `super_admin`), tolak hapus periode yang masih memiliki jabatan.
+  - Database Kader & Alumni (`/admin/anggota`, `noindex`, khusus `super_admin`): pencarian nama, filter angkatan/status/prodi, paginasi server, wajib `persetujuan_at` & `persetujuan_cara`, hapus atas permintaan anggota (UU PDP) yang menganonimkan relasi `jabatan`, ekspor CSV (UTF-8 BOM + anti-formula injection), impor CSV (validasi + pratinjau + konfirmasi transaksi + template), dan pencatatan `log_akses_anggota` (`lihat`, `ekspor`, `impor`, `hapus`).
+  - Uji RLS Tahap 4 (data palsu & user uji sementara) lulus: hanya `super_admin` aktif yang bisa mengakses `anggota` & `log_akses_anggota`, view `struktur_publik` bebas kontak/ID anggota, ekspor CSV meng-escape sel berbahaya, seluruh user & data uji terhapus bersih.
+  - Uji `npm run dev` + `curl`: `/struktur` (`200`), `/admin/anggota` & `/admin/struktur` tanpa login (`307` ke `/login?next=...`).
+  - `npx tsc --noEmit` dan `npx next build --webpack` lulus tanpa error.
 
 ## Yang Sedang Dikerjakan
 
-- Siap melanjutkan ke Tahap 4 `PRD.md`: manajemen Struktur/Periode dan database kader & alumni (`anggota`) khusus `super_admin` (termasuk ekspor/impor CSV), serta kelengkapan konten statis komisariat.
+- Siap melanjutkan ke Tahap 5 `PRD.md` (uji coba menyeluruh, pengisian konten statis & awal, serta panduan admin). **Catatan penting: data kader asli baru boleh dimasukkan setelah uji RLS lulus dan penanggung jawab data ditetapkan.**
 
 ## File Penting dan Fungsinya
 
@@ -79,6 +87,9 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - `src/app/agenda/*`, `src/app/galeri/*`, `src/app/unduhan/page.tsx`, `src/components/gallery-lightbox.tsx`, `src/app/sitemap.ts`, `src/app/loading.tsx`, `src/app/error.tsx` — Halaman publik Agenda, Galeri, Unduhan, SEO sitemap, serta boundary loading/error.
 - `src/app/admin/agenda/*`, `src/app/admin/galeri/*`, `src/app/admin/unduhan/*`, `src/utils/admin/*`, `src/components/delete-confirm-button.tsx` — CRUD admin Agenda, Galeri (multi-upload), dan Unduhan dengan upload Storage tervalidasi.
 - `supabase/migrations/0004_tahap3_agenda_galeri_unduhan.sql` — Migrasi skema, batas bucket Storage, dan pengetatan RLS Tahap 3 (sudah ter-push).
+- `supabase/migrations/0005_tahap4_struktur_anggota.sql` — Penyempurnaan skema `anggota`/`periode`/`jabatan`, view `struktur_publik`, dan tabel audit `log_akses_anggota` (sudah ter-push).
+- `src/app/admin/struktur/*` — Manajemen periode dan susunan jabatan pengurus.
+- `src/app/admin/anggota/*` & `src/utils/admin/csv.ts` — Database kader & alumni khusus `super_admin` (`noindex`), UU PDP, ekspor/impor CSV, dan log audit.
 - `src/app/globals.css` — Entry point stylesheet Tailwind CSS (`@import "tailwindcss";`).
 - `src/utils/supabase/client.ts` — Helper `createBrowserClient` untuk Client Components.
 - `src/utils/supabase/server.ts` — Helper `createServerClient` untuk Server Components, Server Actions, dan Route Handlers.
@@ -102,11 +113,12 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 
 ## Error atau Masalah yang Belum Beres
 
-1. **Pengembangan fitur Tahap 4 `PRD.md` belum dibuat**: Manajemen Struktur/Periode di dasbor admin dan database kader & alumni (`anggota`) khusus `super_admin` (tambah, edit, cari, filter angkatan, impor/ekspor CSV) belum dibuat.
-2. **Konten statis komisariat perlu dilengkapi**: Sejarah khusus Komisariat Unbaja, kontak resmi/media sosial, dan data awal periode/pengurus (Bagian 13 `PRD.md`).
+1. **Konten statis & data awal komisariat perlu dilengkapi (Bagian 13 `PRD.md`)**: Sejarah khusus Komisariat Unbaja, logo/warna, kontak resmi/media sosial, susunan pengurus periode aktif, dan penetapan penanggung jawab data kader/alumni.
+2. **Tahap 5 `PRD.md` belum dilakukan**: Uji coba menyeluruh di produksi/Vercel, pengisian konten awal, dan panduan admin. **Data kader asli baru boleh dimasukkan setelah uji RLS lulus dan penanggung jawab data ditetapkan.**
 3. **Turbopack build di lingkungan sandbox/Windows**: `npm run build` (Turbopack default) gagal dengan `connect EACCES 127.0.0.1` saat koneksi loopback antar-proses diblokir; gunakan `npx next build --webpack` untuk build lokal di lingkungan ini.
 
 ## Langkah Berikutnya
 
-1. Lanjutkan Tahap 4 `PRD.md`: manajemen Struktur/Periode dan database kader & alumni (`anggota`) khusus `super_admin` (F3 & F7).
+1. Tetapkan penanggung jawab data kader dan alumni sebelum memasukkan data kader asli (uji RLS sudah lulus).
 2. Lengkapi materi konten profil komisariat (sejarah khusus, kontak, media sosial) dan data struktur pengurus periode aktif.
+3. Lanjutkan Tahap 5 `PRD.md` (uji coba menyeluruh, rilis final, dan panduan admin) bila diminta.
