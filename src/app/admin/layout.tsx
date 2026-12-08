@@ -33,11 +33,19 @@ export default async function AdminLayout({
     <div className="min-h-screen bg-gray-50">
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <Link href="/admin" className="text-base font-bold text-emerald-800">
               Dasbor HMI Unbaja
             </Link>
-            <span className="hidden rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 sm:inline-block">
+            <nav className="hidden items-center gap-3 text-sm sm:flex">
+              <Link href="/admin" className="text-gray-600 hover:text-emerald-800">
+                Ringkasan
+              </Link>
+              <Link href="/admin/artikel" className="text-gray-600 hover:text-emerald-800">
+                Artikel
+              </Link>
+            </nav>
+            <span className="hidden rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 md:inline-block">
               {profile.peran.replace('_', ' ')}
             </span>
           </div>

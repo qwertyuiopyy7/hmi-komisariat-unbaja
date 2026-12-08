@@ -45,10 +45,13 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
   - Beranda (`src/app/page.tsx`): sambutan, berita & artikel terbit terbaru, agenda terdekat, dan pilar komisariat.
   - Profil (`src/app/profil/page.tsx`): sejarah, visi, misi, tujuan HMI, dan kontak resmi.
   - Struktur Pengurus (`src/app/struktur/page.tsx`): susunan pengurus & bidang per periode langsung dari `public.periode` dan `public.jabatan` (tanpa mengakses `anggota`).
+- Tahap 2 `PRD.md` (Berita & Artikel):
+  - Halaman publik daftar berita/artikel (`src/app/berita/page.tsx`) dengan filter kategori & pencarian serta halaman detail (`src/app/berita/[slug]/page.tsx`).
+  - Manajemen artikel di dasbor admin (`src/app/admin/artikel/page.tsx`, `baru/page.tsx`, `[id]/edit/page.tsx`, `artikel-form.tsx`, `actions.ts`) dengan pembatasan peran (`penulis` hanya kelola draf miliknya sendiri; `admin_konten` & `super_admin` dapat menerbitkan dan mengelola semua artikel).
 
 ## Yang Sedang Dikerjakan
 
-- Siap melanjutkan ke Tahap 2 `PRD.md`: halaman publik Berita/Artikel (daftar, kategori, pencarian, detail) serta fitur admin konten untuk artikel dan peran.
+- Siap melanjutkan ke Tahap 3 `PRD.md`: halaman publik dan admin untuk Agenda, Galeri (Album & Foto), dan Unduhan (Dokumen publik & internal).
 
 ## File Penting dan Fungsinya
 
@@ -64,6 +67,8 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - `src/app/page.tsx` — Halaman Beranda (sambutan, artikel terbit terbaru, agenda terdekat).
 - `src/app/profil/page.tsx` — Halaman Profil organisasi (sejarah, visi, misi, tujuan, kontak).
 - `src/app/struktur/page.tsx` — Halaman Struktur Pengurus per periode (`periode` & `jabatan`).
+- `src/app/berita/page.tsx` & `src/app/berita/[slug]/page.tsx` — Halaman daftar (filter kategori & pencarian) serta detail berita/artikel terbit.
+- `src/app/admin/artikel/*` — CRUD artikel di dasbor admin sesuai peran (`penulis` hanya draf sendiri; `admin_konten` & `super_admin` dapat menerbitkan).
 - `src/app/globals.css` — Entry point stylesheet Tailwind CSS (`@import "tailwindcss";`).
 - `src/utils/supabase/client.ts` — Helper `createBrowserClient` untuk Client Components.
 - `src/utils/supabase/server.ts` — Helper `createServerClient` untuk Server Components, Server Actions, dan Route Handlers.
@@ -87,11 +92,11 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 
 ## Error atau Masalah yang Belum Beres
 
-1. **Pengembangan fitur Tahap 2–4 `PRD.md` belum dibuat**: Halaman publik Berita/Artikel (daftar, kategori, pencarian, detail), Agenda, Galeri, Unduhan, serta CRUD admin konten dan database `anggota` (`super_admin`) belum dibuat.
+1. **Pengembangan fitur Tahap 3–4 `PRD.md` belum dibuat**: Halaman publik & CRUD admin untuk Agenda, Galeri, Unduhan (Tahap 3), manajemen Struktur/Periode, serta database `anggota` khusus `super_admin` (Tahap 4) belum dibuat.
 2. **Konten statis komisariat perlu dilengkapi**: Sejarah khusus Komisariat Unbaja, kontak resmi/media sosial, dan data awal periode/pengurus (Bagian 13 `PRD.md`).
 3. **Turbopack build di lingkungan sandbox/Windows**: `npm run build` (Turbopack default) gagal dengan `connect EACCES 127.0.0.1` saat koneksi loopback antar-proses diblokir; gunakan `npx next build --webpack` untuk build lokal di lingkungan ini.
 
 ## Langkah Berikutnya
 
-1. Lanjutkan Tahap 2 `PRD.md`: halaman publik Berita/Artikel (daftar, kategori, pencarian, detail) dan dasbor CRUD artikel untuk `penulis` & `admin_konten`.
+1. Lanjutkan Tahap 3 `PRD.md`: halaman publik dan CRUD admin untuk Agenda, Galeri, dan Unduhan (serta unggah berkas ke Supabase Storage).
 2. Lengkapi materi konten profil komisariat (sejarah khusus, kontak, media sosial) dan data struktur pengurus periode aktif.

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createClient } from '@/utils/supabase/server'
 import { logoutAction } from '@/app/auth/actions'
 
@@ -38,6 +39,27 @@ export default async function AdminDashboardPage() {
           {roleLabel}
         </span>
       </p>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/admin/artikel"
+          className="rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+        >
+          <p className="text-sm font-bold text-gray-900">Kelola Berita &amp; Artikel</p>
+          <p className="mt-1 text-xs text-gray-600">
+            Lihat daftar artikel, buat draf baru, atau terbitkan karya kader.
+          </p>
+        </Link>
+        <Link
+          href="/admin/artikel/baru"
+          className="rounded-xl border border-gray-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+        >
+          <p className="text-sm font-bold text-gray-900">+ Tulis Artikel Baru</p>
+          <p className="mt-1 text-xs text-gray-600">
+            Mulai menulis berita, opini, kajian, atau rilis komisariat.
+          </p>
+        </Link>
+      </div>
 
       <div className="mt-6 border-t border-gray-100 pt-6">
         <form action={logoutAction}>

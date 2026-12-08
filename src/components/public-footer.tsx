@@ -31,6 +31,11 @@ export function PublicFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/berita" className="hover:text-white">
+                Berita &amp; Artikel
+              </Link>
+            </li>
+            <li>
               <Link href="/login" className="hover:text-white">
                 Masuk Pengurus
               </Link>

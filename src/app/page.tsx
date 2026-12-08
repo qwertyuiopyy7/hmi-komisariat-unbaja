@@ -89,13 +89,20 @@ export default async function HomePage() {
               </p>
               <h2 className="mt-1 text-2xl font-bold text-gray-900">Berita &amp; Artikel Terbaru</h2>
             </div>
+            <Link
+              href="/berita"
+              className="text-sm font-semibold text-emerald-700 hover:underline"
+            >
+              Lihat semua &rarr;
+            </Link>
           </div>
 
           {artikelList && artikelList.length > 0 ? (
             <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {artikelList.map((item) => (
-                <article
+                <Link
                   key={item.id}
+                  href={`/berita/${item.slug}`}
                   className="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-emerald-200 hover:shadow-md"
                 >
                   <div>
@@ -112,7 +119,7 @@ export default async function HomePage() {
                       {item.isi || 'Artikel kader HMI Komisariat Unbaja.'}
                     </p>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           ) : (
