@@ -1,6 +1,6 @@
 # HANDOFF
 
-Terakhir diperbarui: 2026-12-09
+Terakhir diperbarui: 2026-12-08
 
 ## Tujuan Project
 
@@ -15,6 +15,7 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - **UI & Styling**: React `^19.3.1`, Tailwind CSS `^4.3.5` (`@tailwindcss/postcss`)
 - **Bahasa**: TypeScript `^7.0.2` (`strict: true`)
 - **Backend / Auth**: Supabase (`@supabase/supabase-js` `^2.120.0`, `@supabase/ssr` `^0.12.7`)
+- **Anti-bot**: Cloudflare Turnstile (`@marsidev/react-turnstile` `^1.6.4`) pada form login & lupa password
 - **Package Manager**: npm (`package.json`, `package-lock.json`)
 - **Target Hosting**: Vercel (sesuai `PRD.md`)
 
@@ -40,6 +41,11 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
   - Uji `npm run dev` + `curl`: `/admin` tanpa login redirect `307` ke `/login?next=%2Fadmin`; `/login` mengembalikan `200`.
   - `npx tsc --noEmit` dan `npx next build --webpack` lulus tanpa error.
 - Alur lupa kata sandi via email (`/lupa-password` → email Brevo SMTP → `/auth/confirm` → `/reset-password`) sudah diuji dan berjalan lancar.
+- Proteksi Cloudflare Turnstile pada form auth publik (`/login` & `/lupa-password`):
+  - Komponen widget client (`src/components/turnstile-widget.tsx`) memakai `@marsidev/react-turnstile`; tidak dirender bila `NEXT_PUBLIC_TURNSTILE_SITE_KEY` belum diatur.
+  - Verifikasi sisi server ke endpoint `siteverify` (`src/utils/auth/turnstile.ts`) dipasang di `loginAction` & `forgotPasswordAction`; dilewati otomatis bila `TURNSTILE_SECRET_KEY` belum diatur.
+  - Token Turnstile sekali pakai: widget dimuat ulang setiap upaya kirim form; `/reset-password` tidak diberi Turnstile karena sudah dijaga token email (verifikasi OTP).
+  - `.env.local` lokal memakai kunci uji Cloudflare (selalu lulus) sampai kunci asli dipasang di Vercel.
 - Tahap 1 `PRD.md` (desain UI & halaman publik):
   - Komponen navigasi publik (`src/components/public-header.tsx`, `src/components/public-footer.tsx`).
   - Beranda (`src/app/page.tsx`): sambutan, berita & artikel terbit terbaru, agenda terdekat, dan pilar komisariat.
@@ -71,7 +77,7 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 ## File Penting dan Fungsinya
 
 - `PRD.md` — Dokumen spesifikasi kebutuhan produk (tujuan, peran, halaman, fitur F1–F7, entitas data, keamanan, tahapan).
-- `.env.local` — Variabel lingkungan Supabase (tidak di-commit).
+- `.env.local` — Variabel lingkungan Supabase & Cloudflare Turnstile (tidak di-commit).
 - `package.json` — Daftar dependensi dan skrip Next.js (`dev`, `build`, `start`).
 - `tsconfig.json` — Konfigurasi TypeScript dengan path alias `@/*` ke `./src/*`.
 - `next.config.ts` — Konfigurasi Next.js.
@@ -96,6 +102,8 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 - `src/utils/supabase/proxy.ts` — Helper `updateSession` untuk memvalidasi JWT (`getClaims()`), menyegarkan cookie sesi, dan me-redirect `/admin` ke `/login?next=...` bila belum login.
 - `src/proxy.ts` — Proxy Next.js 16 yang menjalankan `updateSession`.
 - `src/utils/auth/safe-next.ts` — Sanitasi path redirect `next` agar hanya menerima path relatif internal.
+- `src/utils/auth/turnstile.ts` — Verifikasi token Turnstile sisi server ke endpoint `siteverify` (dilewati otomatis bila `TURNSTILE_SECRET_KEY` belum diatur).
+- `src/components/turnstile-widget.tsx` — Widget Turnstile (client) untuk form `/login` & `/lupa-password`; tersembunyi bila `NEXT_PUBLIC_TURNSTILE_SITE_KEY` belum diatur.
 - `src/app/auth/actions.ts` — Server Actions `loginAction`, `forgotPasswordAction`, `resetPasswordAction`, dan `logoutAction`.
 - `src/app/auth/confirm/route.ts` — Route Handler verifikasi `token_hash` & `type` via `verifyOtp()`.
 - `src/app/auth/auth-code-error/page.tsx` — Halaman error saat tautan verifikasi tidak valid/kedaluwarsa.
@@ -121,4 +129,5 @@ Berdasarkan `PRD.md` (Versi 1.0 draf), project ini adalah **Website Resmi HMI Ko
 
 1. Tetapkan penanggung jawab data kader dan alumni sebelum memasukkan data kader asli (uji RLS sudah lulus).
 2. Lengkapi materi konten profil komisariat (sejarah khusus, kontak, media sosial) dan data struktur pengurus periode aktif.
-3. Lanjutkan Tahap 5 `PRD.md` (uji coba menyeluruh, rilis final, dan panduan admin) bila diminta.
+3. Pasang kunci Turnstile asli di Vercel (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` & `TURNSTILE_SECRET_KEY`) lalu redeploy; sementara verifikasi dilewati otomatis karena kunci belum ada di Vercel. Matikan juga **Vercel Deployment Protection** agar situs produksi dapat diakses publik.
+4. Lanjutkan Tahap 5 `PRD.md` (uji coba menyeluruh, rilis final, dan panduan admin) bila diminta.

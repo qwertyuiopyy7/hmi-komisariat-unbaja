@@ -1,15 +1,24 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
+import { TurnstileWidget } from '@/components/turnstile-widget'
 import { forgotPasswordAction, type AuthActionState } from '@/app/auth/actions'
 
 const initialState: AuthActionState = {}
 
 export function ForgotPasswordForm() {
   const [state, formAction, isPending] = useActionState(forgotPasswordAction, initialState)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [attempt, setAttempt] = useState(0)
+
+  // Token Turnstile hanya dipakai sekali; widget dimuat ulang setiap upaya kirim
+  function handleFormAction(formData: FormData) {
+    formAction(formData)
+    setAttempt((n) => n + 1)
+  }
 
   return (
-    <form action={formAction} className="mt-6 space-y-4">
+    <form action={handleFormAction} className="mt-6 space-y-4">
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-gray-700">
           Email Terdaftar
@@ -24,6 +33,9 @@ export function ForgotPasswordForm() {
           className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 shadow-sm focus:border-emerald-700 focus:outline-none focus:ring-1 focus:ring-emerald-700"
         />
       </div>
+
+      <TurnstileWidget key={attempt} onTokenChange={setTurnstileToken} />
+      <input type="hidden" name="turnstile_token" value={turnstileToken} />
 
       {state.error && (
         <div

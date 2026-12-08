@@ -1,16 +1,25 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import Link from 'next/link'
+import { TurnstileWidget } from '@/components/turnstile-widget'
 import { loginAction, type AuthActionState } from '@/app/auth/actions'
 
 const initialState: AuthActionState = {}
 
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const [state, formAction, isPending] = useActionState(loginAction, initialState)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [attempt, setAttempt] = useState(0)
+
+  // Token Turnstile hanya dipakai sekali; widget dimuat ulang setiap upaya kirim
+  function handleFormAction(formData: FormData) {
+    formAction(formData)
+    setAttempt((n) => n + 1)
+  }
 
   return (
-    <form action={formAction} className="mt-6 space-y-4">
+    <form action={handleFormAction} className="mt-6 space-y-4">
       <input type="hidden" name="next" value={nextPath} />
 
       <div>
@@ -50,6 +59,9 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 shadow-sm focus:border-emerald-700 focus:outline-none focus:ring-1 focus:ring-emerald-700"
         />
       </div>
+
+      <TurnstileWidget key={attempt} onTokenChange={setTurnstileToken} />
+      <input type="hidden" name="turnstile_token" value={turnstileToken} />
 
       {state.error && (
         <div

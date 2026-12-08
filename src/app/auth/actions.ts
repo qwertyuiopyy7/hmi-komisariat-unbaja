@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { getSafeNextPath } from '@/utils/auth/safe-next'
+import { verifyTurnstileToken } from '@/utils/auth/turnstile'
 
 export type AuthActionState = {
   error?: string
@@ -20,6 +21,13 @@ export async function loginAction(
 
   if (!email || !password) {
     return { error: 'Email dan kata sandi wajib diisi.' }
+  }
+
+  if (!(await verifyTurnstileToken(String(formData.get('turnstile_token') ?? '')))) {
+    return {
+      error:
+        'Verifikasi keamanan Cloudflare belum berhasil. Muat ulang halaman, selesaikan kotak verifikasi, lalu coba lagi.',
+    }
   }
 
   const supabase = await createClient()
@@ -43,6 +51,13 @@ export async function forgotPasswordAction(
 
   if (!email) {
     return { error: 'Alamat email wajib diisi.' }
+  }
+
+  if (!(await verifyTurnstileToken(String(formData.get('turnstile_token') ?? '')))) {
+    return {
+      error:
+        'Verifikasi keamanan Cloudflare belum berhasil. Muat ulang halaman, selesaikan kotak verifikasi, lalu coba lagi.',
+    }
   }
 
   const headerList = await headers()
