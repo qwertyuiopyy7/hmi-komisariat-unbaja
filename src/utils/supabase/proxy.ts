@@ -31,7 +31,18 @@ export async function updateSession(request: NextRequest) {
 
   // Jangan jalankan kode lain di antara createServerClient dan getClaims().
   // getClaims() memvalidasi JWT dan me-refresh cookie sesi jika diperlukan.
-  await supabase.auth.getClaims()
+  const { data } = await supabase.auth.getClaims()
+
+  if (!data?.claims && request.nextUrl.pathname.startsWith('/admin')) {
+    const loginUrl = request.nextUrl.clone()
+    loginUrl.pathname = '/login'
+    loginUrl.search = ''
+    loginUrl.searchParams.set(
+      'next',
+      `${request.nextUrl.pathname}${request.nextUrl.search}`
+    )
+    return NextResponse.redirect(loginUrl)
+  }
 
   return supabaseResponse
 }

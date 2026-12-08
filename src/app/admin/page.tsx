@@ -1,0 +1,54 @@
+import { createClient } from '@/utils/supabase/server'
+import { logoutAction } from '@/app/auth/actions'
+
+const ROLE_LABELS: Record<string, string> = {
+  penulis: 'Penulis (Kader)',
+  admin_konten: 'Admin Konten',
+  super_admin: 'Super Admin',
+}
+
+export default async function AdminDashboardPage() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  const { data: profile } = user
+    ? await supabase
+        .from('profiles')
+        .select('nama, email, peran')
+        .eq('id', user.id)
+        .single()
+    : { data: null }
+
+  const displayName = profile?.nama?.trim() || profile?.email || user?.email || 'Pengurus'
+  const roleLabel = ROLE_LABELS[profile?.peran ?? ''] ?? profile?.peran ?? '-'
+
+  return (
+    <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+        Area Pengurus
+      </p>
+      <h1 className="mt-1 text-2xl font-bold text-gray-900">
+        Selamat datang, {displayName}
+      </h1>
+      <p className="mt-2 text-sm text-gray-600">
+        Peran aktif Anda:{' '}
+        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-800">
+          {roleLabel}
+        </span>
+      </p>
+
+      <div className="mt-6 border-t border-gray-100 pt-6">
+        <form action={logoutAction}>
+          <button
+            type="submit"
+            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700"
+          >
+            Keluar dari Akun
+          </button>
+        </form>
+      </div>
+    </section>
+  )
+}
