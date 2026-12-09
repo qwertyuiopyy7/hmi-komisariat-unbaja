@@ -1,0 +1,63 @@
+# ============================================================================
+# Backup Database Terjadwal (Supabase)
+# Dump seluruh tabel schema public (profiles, anggota, artikel, periode,
+# jabatan, agenda, album, foto, dokumen, log_akses_anggota) setiap hari
+# pukul 03:00 WIB (20:00 UTC), disimpan sebagai artifact GitHub privat
+# dengan retensi 30 hari.
+#
+# Secret yang dibutuhkan:
+#   SUPABASE_DB_URL : URL session pooler Supabase, format:
+#     postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-0-<REGION>.pooler.supabase.com:5432/postgres
+#
+# PENTING KEAMANAN:
+# - Artifact GitHub Actions pada repo privat hanya bisa diunduh member repo.
+# - Isi dump menyertakan database kader/alumni (data pribadi, UU PDP):
+#   unduh artifact secara berkala ke penyimpanan aman komisariat, lalu biarkan
+#   kedaluwarsa. Jangan pernah mempublikasikan artifact ini.
+# ============================================================================
+name: Backup Database
+
+on:
+  schedule:
+    # 20:00 UTC = 03:00 WIB setiap hari
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    name: pg_dump schema public
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Dump database
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Secret SUPABASE_DB_URL belum diisi. Lihat OTOMASI.md bagian Backup."
+            exit 1
+          fi
+          mkdir -p backup
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          pg_dump "$SUPABASE_DB_URL" \
+            --schema=public \
+            --no-owner \
+            --no-privileges \
+            --encoding=UTF8 \
+            --file="backup/hmi-unbaja-public-${STAMP}.sql"
+          gzip "backup/hmi-unbaja-public-${STAMP}.sql"
+          echo "Berhasil membuat backup/hmi-unbaja-public-${STAMP}.sql.gz"
+          ls -lh backup/
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+      - name: Unggah artifact backup (privat, retensi 30 hari)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-db-${{ github.run_id }}
+          path: backup/*.sql.gz
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Pemberitahuan bila gagal
+        if: failure()
+        run: |
+          echo "::warning::Backup database gagal. Periksa secret SUPABASE_DB_URL dan status Supabase."

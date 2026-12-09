@@ -1,0 +1,30 @@
+# Dependabot: pembaruan dependensi & security patch otomatis
+# - npm   : paket project (Next.js, Supabase, React, dst.) setiap minggu
+# - actions: versi action di .github/workflows (checkout, setup-node, dst.)
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '03:00'
+      timezone: Asia/Jakarta
+    open-pull-requests-limit: 5
+    groups:
+      paket-minor:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '03:00'
+      timezone: Asia/Jakarta
+    commit-message:
+      prefix: ci

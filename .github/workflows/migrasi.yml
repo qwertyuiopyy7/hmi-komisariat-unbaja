@@ -1,0 +1,53 @@
+# ============================================================================
+# Migrasi Database Otomatis (Supabase)
+# Menjalankan `supabase db push` untuk semua migrasi di supabase/migrations/
+# setiap ada perubahan di folder tersebut pada main, atau manual via dispatch.
+#
+# Secrets yang dibutuhkan (GitHub -> Settings -> Secrets and variables -> Actions):
+#   SUPABASE_ACCESS_TOKEN   : Personal access token (dashboard Supabase -> Account)
+#   SUPABASE_PROJECT_ID     : Project ref, mis. toksefacbcepsgzxejgw
+#   SUPABASE_DB_PASSWORD    : Kata sandi database project
+# ============================================================================
+name: Migrasi Database
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+
+jobs:
+  migrasi:
+    name: supabase db push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Hubungkan ke project Supabase
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+
+      - name: Tampilkan selisih migrasi local vs remote (sebelum push)
+        run: supabase migration list --linked
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+      - name: Terapkan migrasi (idempoten)
+        run: supabase db push --linked
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+      - name: Verifikasi migrasi local vs remote (sesudah push)
+        run: supabase migration list --linked
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}

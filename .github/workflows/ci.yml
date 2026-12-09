@@ -1,0 +1,103 @@
+# ============================================================================
+# CI Website HMI Komisariat Unbaja
+# Jalankan pada setiap push ke main dan setiap pull request.
+# Job:
+#   1. kualitas   -> typecheck + unit test + build produksi (selalu jalan)
+#   2. uji-rls    -> uji kebijakan RLS terhadap Supabase (butuh secrets,
+#                    dilewati otomatis dengan pesan jelas bila belum diisi)
+#   3. uji-e2e    -> smoke test halaman publik & proteksi /admin (idem)
+# ============================================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kualitas:
+    name: Typecheck, Unit Test, Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Typecheck (tsc --noEmit)
+        run: npm run typecheck
+
+      - name: Unit test (Vitest)
+        run: npm run test:unit
+
+      - name: Build produksi
+        run: npm run build:webpack
+        env:
+          # Build tidak boleh bergantung pada Supabase live (sitemap sudah
+          # tahan gagal), tapi variabel harus terisi agar client tidak error.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'placeholder-anon-key' }}
+
+  uji-rls:
+    name: Uji RLS (Supabase)
+    runs-on: ubuntu-latest
+    needs: kualitas
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Uji kebijakan RLS (lewati bila secrets belum diisi)
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::notice::SUPABASE_SERVICE_ROLE_KEY belum diisi di GitHub Secrets - uji RLS dilewati."
+            echo "Cara mengisi: lihat OTOMASI.md bagian 'Secrets yang perlu diatur'."
+            exit 0
+          fi
+          npm run test:rls
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+  uji-e2e:
+    name: Smoke Test E2E
+    runs-on: ubuntu-latest
+    needs: kualitas
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Jalankan smoke test (lewati bila secrets belum diisi)
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ]; then
+            echo "::notice::NEXT_PUBLIC_SUPABASE_URL belum diisi di GitHub Secrets - smoke test dilewati."
+            exit 0
+          fi
+          npm run test:e2e
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
